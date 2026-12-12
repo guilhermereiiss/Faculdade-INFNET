@@ -1,0 +1,16 @@
+# Segredos e ambiente local
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Cache e arquivos temporários
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+evidencias/

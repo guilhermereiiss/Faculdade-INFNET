@@ -1,0 +1,260 @@
+{
+  "info": {
+    "name": "TeleConnect - Churn Prediction API (AT)",
+    "description": "Coleção pronta para testar a API FastAPI (api_http.py) que serve o pipeline.joblib da TeleConnect.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Healthcheck (GET /health)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Modelo carregado', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('ok');",
+              "    pm.expect(json.modelo).to.eql('pipeline.joblib');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Predict - Alto Risco (Month-to-month + Fiber)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Campos de previsão válidos e alerta ativo', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('probabilidade_churn');",
+              "    pm.expect(json).to.have.property('classe_prevista');",
+              "    pm.expect(json.alerta_retencao).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenure\": 1,\n  \"MonthlyCharges\": 95.50,\n  \"Contract\": \"Month-to-month\",\n  \"InternetService\": \"Fiber optic\",\n  \"PaymentMethod\": \"Electronic check\",\n  \"OnlineSecurity\": \"No\",\n  \"TechSupport\": \"No\",\n  \"StreamingTV\": \"Yes\",\n  \"StreamingMovies\": \"Yes\",\n  \"PaperlessBilling\": \"Yes\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Predict - Cliente CLI-9237 (7 campos mínimos)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Retorna probabilidade e alerta de retenção', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.probabilidade_churn).to.be.within(0, 1);",
+              "    pm.expect(json.alerta_retencao).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenure\": 2,\n  \"MonthlyCharges\": 85.50,\n  \"Contract\": \"Month-to-month\",\n  \"InternetService\": \"Fiber optic\",\n  \"PaymentMethod\": \"Electronic check\",\n  \"OnlineSecurity\": \"No\",\n  \"TechSupport\": \"No\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Predict - Baixo Risco (Two year + 60 meses)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Sem alerta de retenção (baixo risco)', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.classe_prevista).to.eql(0);",
+              "    pm.expect(json.alerta_retencao).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenure\": 60,\n  \"MonthlyCharges\": 55.00,\n  \"Contract\": \"Two year\",\n  \"InternetService\": \"DSL\",\n  \"PaymentMethod\": \"Credit card (automatic)\",\n  \"OnlineSecurity\": \"Yes\",\n  \"TechSupport\": \"Yes\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Predict - Payload Completo (19 features Telco)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Probabilidade válida', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.probabilidade_churn).to.be.within(0, 1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenure\": 12,\n  \"MonthlyCharges\": 74.90,\n  \"TotalCharges\": 898.80,\n  \"Contract\": \"One year\",\n  \"InternetService\": \"DSL\",\n  \"PaymentMethod\": \"Bank transfer (automatic)\",\n  \"OnlineSecurity\": \"Yes\",\n  \"TechSupport\": \"No\",\n  \"gender\": \"Female\",\n  \"SeniorCitizen\": 0,\n  \"Partner\": \"Yes\",\n  \"Dependents\": \"No\",\n  \"PhoneService\": \"Yes\",\n  \"MultipleLines\": \"No\",\n  \"OnlineBackup\": \"Yes\",\n  \"DeviceProtection\": \"No\",\n  \"StreamingTV\": \"No\",\n  \"StreamingMovies\": \"No\",\n  \"PaperlessBilling\": \"Yes\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Predict - Erro de Validação Pydantic (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP 422 Unprocessable Entity', function () {",
+              "    pm.response.to.have.status(422);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenure\": -5,\n  \"MonthlyCharges\": 85.50,\n  \"Contract\": \"PlanoInexistente\",\n  \"InternetService\": \"Fiber optic\",\n  \"PaymentMethod\": \"Electronic check\",\n  \"OnlineSecurity\": \"No\",\n  \"TechSupport\": \"No\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    }
+  ]
+}
