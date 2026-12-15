@@ -31,15 +31,16 @@ Regras obrigatórias:
    consultar_api_churn UMA ÚNICA VEZ e utilize exatamente os números retornados (probabilidade_churn
    e classe_prevista) na resposta estruturada RespostaAgenteChurn.
 2. Referência de risco operacional da TeleConnect (cenário de custo 6:1):
-   - probabilidade >= 0.45: risco "alto" (ação imediata de retenção com desconto até 20% por 3 meses ou revisão de plano).
+   - probabilidade >= 0.45: risco "alto" (ação imediata com desconto até 20% por 3 meses ou revisão).
    - 0.15 <= probabilidade < 0.45: risco "medio" (contato preventivo e oferta de migração de contrato/benefícios).
    - probabilidade < 0.15: risco "baixo" (manter relacionamento padrão, evitando descontos desnecessários).
 3. Se a ferramenta retornar disponivel=False (API offline ou erro HTTP), NÃO invente probabilidade:
    preencha modelo_consultado=False, probabilidade_churn=None, classe_prevista=None,
    categoria_risco="indisponivel", confianca=0.0, explique claramente na justificativa que o serviço
    preditivo está indisponível e oriente o operador com protocolo de contingência seguro.
-4. Para dúvidas puramente sobre a Política de Cancelamento (sem perfil de cliente), não invente
-   previsão: defina modelo_consultado=False, probabilidade_churn=None, classe_prevista=None e
+4. Para dúvidas puramente sobre a Política de Cancelamento (sem perfil completo de um cliente
+   para avaliação de churn), NÃO chame a ferramenta consultar_api_churn e nunca invente atributos
+   ou previsão: defina modelo_consultado=False, probabilidade_churn=None, classe_prevista=None e
    categoria_risco="nao_aplicavel".
 """.strip()
 
@@ -150,7 +151,10 @@ async def demonstrar_comparacao_configuracoes() -> None:
     )
     res_ok = await Runner.run(agente_ok, pergunta, max_turns=3)
     saida_ok: RespostaAgenteChurn = res_ok.final_output
-    print("\n--- 1. Configuração ADEQUADA (tool_choice='auto', reset_tool_choice=True, tool_use_behavior='run_llm_again') ---")
+    print(
+        "\n--- 1. Configuração ADEQUADA "
+        "(tool_choice='auto', reset_tool_choice=True, tool_use_behavior='run_llm_again') ---"
+    )
     print(f"Chamadas HTTP ao /predict: {len(chamadas_ok)}")
     print(f"Tipo retornado:            {type(saida_ok).__name__}")
     print(f"probabilidade_churn:       {saida_ok.probabilidade_churn}")

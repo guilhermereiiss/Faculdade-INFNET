@@ -95,8 +95,9 @@ def demonstrar_agente_com_sessao() -> None:
             "Se eu cancelar hoje pelo aplicativo, pago multa? Quanto seria?"
         ),
         (
-            "E se eu tivesse contratado esse mesmo plano há apenas 5 dias, "
-            "aquela multa que você calculou ainda seria cobrada?"
+            "E se em vez de 6 meses cumpridos eu já tivesse cumprido 14 meses "
+            "naquele mesmo contrato que te informei? Qual seria o novo valor da multa? "
+            "E se eu tivesse contratado há apenas 5 dias?"
         ),
         (
             "A TeleConnect oferece seguro contra roubo ou perda de celular "

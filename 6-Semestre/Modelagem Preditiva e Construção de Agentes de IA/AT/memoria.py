@@ -6,6 +6,7 @@ e memória de longo prazo indexada por cliente (MemoriaLongoPrazoSQLite).
 import asyncio
 import re
 import sqlite3
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -43,8 +44,14 @@ def criar_sessao_sqlite(
     return SQLiteSession(session_id=session_id, db_path=str(db_path))
 
 
+def _normalizar_texto(texto: str) -> str:
+    """Remove acentos e converte para minúsculas para comparação lexical consistente."""
+    sem_acentos = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii")
+    return sem_acentos.lower()
+
+
 def _tokenizar(texto: str) -> set[str]:
-    palavras = re.findall(r"[a-zA-Z0-9áéíóúâêôãõç]+", texto.lower())
+    palavras = re.findall(r"[a-z0-9]+", _normalizar_texto(texto))
     return {p for p in palavras if len(p) > 2 and p not in STOPWORDS_PT}
 
 
